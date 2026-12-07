@@ -1,0 +1,50 @@
+# Documentos de referência locais
+/documents/
+
+# Compilação C/C++ e CUDA
+build/
+bin/
+obj/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dll
+*.dylib
+*.exe
+*.out
+*.pdb
+*.ilk
+*.ptx
+*.cubin
+*.fatbin
+
+# Saídas geradas, temporários e perfis de desempenho
+/output/
+/tmp/
+*.log
+*.tmp
+*.swp
+*~
+*.nsys-rep
+*.ncu-rep
+slurm-*.out
+
+# Configurações locais de editores e sistema operacional
+.vscode/
+.idea/
+.vs/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Credenciais e configurações privadas
+.env
+.env.*
+!.env.example
