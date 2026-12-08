@@ -2,9 +2,9 @@
 
 Projeto final da disciplina **IMD1116 — Computação de Alto Desempenho**, ministrada pela professora Carla Santana, no IMD/UFRN.
 
-O projeto implementará o modelo de reação-difusão **Gray-Scott** em C ou C++, comparando uma versão sequencial com três abordagens paralelas em CPU e GPU. A organização e as responsabilidades seguem a ata da primeira reunião, de 16/10/2026.
+O projeto implementa o modelo de reação-difusão **Gray-Scott** em C e CUDA C++, com uma versão sequencial e três abordagens paralelas em CPU e GPU. A organização e as responsabilidades seguem a ata da primeira reunião, de 16/10/2026.
 
-**Estado atual:** estrutura inicial do repositório. As implementações e os comandos de compilação e execução serão adicionados pelos responsáveis em suas respectivas pastas.
+O [relatório de desempenho e validação](sequencial/resultados/RELATORIO.md) reúne as medições do NPAD, os gráficos de escalabilidade e a comparação de CUDA e OpenMP na mesma GPU.
 
 ## Problema
 
