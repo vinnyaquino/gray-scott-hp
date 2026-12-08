@@ -3,9 +3,11 @@
 // Outra versão: ./gray_scott otimizada
 // Tamanho e passos: ./gray_scott otimizada 512 500 otimizada.bin
 // Saída binária: N*N floats de U seguidos por N*N floats de V, em ordem de linhas.
+// Cada teste também salva o campo V em uma imagem BMP ao lado do binário.
 
 #include <cuda_runtime.h>
 #include <chrono>
+#include <string>
 #include <utility>
 #include <errno.h>
 #include <limits.h>
@@ -96,6 +98,59 @@ static inline int write_fields(const char *path, const float *u,
     return written && closed;
 }
 
+static bool write_image(const char *path, const float *v, int n)
+{
+    std::string image_path(path);
+    if (image_path.size() >= 4 && image_path.compare(image_path.size() - 4, 4, ".bin") == 0)
+        image_path.resize(image_path.size() - 4);
+    image_path += ".bmp";
+
+    const uint64_t stride = (3ull * n + 3) & ~3ull;
+    const uint64_t file_size = 54 + stride * n;
+    if (file_size > UINT32_MAX) {
+        fprintf(stderr, "Imagem BMP grande demais: %s\n", image_path.c_str());
+        return false;
+    }
+
+    // BMP de 24 bits com linhas de cima para baixo e preenchimento de 4 bytes.
+    unsigned char header[54] = {'B', 'M'};
+    const auto put_u32 = [&header](int offset, uint32_t value) {
+        for (int i = 0; i < 4; ++i)
+            header[offset + i] = (unsigned char)(value >> (8 * i));
+    };
+    put_u32(2, (uint32_t)file_size);
+    put_u32(10, sizeof(header));
+    put_u32(14, 40);
+    put_u32(18, (uint32_t)n);
+    put_u32(22, (uint32_t)(-n));
+    header[26] = 1;
+    header[28] = 24;
+    put_u32(34, (uint32_t)(file_size - sizeof(header)));
+
+    std::string row((size_t)stride, '\0');
+    FILE *file = fopen(image_path.c_str(), "wb");
+    if (!file) {
+        perror(image_path.c_str());
+        return false;
+    }
+
+    bool written = fwrite(header, 1, sizeof(header), file) == sizeof(header);
+    for (int y = 0; written && y < n; ++y) {
+        for (int x = 0; x < n; ++x) {
+            const float concentration = v[(size_t)y * n + x];
+            const float level = !(concentration > 0.0f) ? 0.0f :
+                                concentration >= 1.0f ? 1.0f : concentration;
+            const unsigned char gray = (unsigned char)(255.0f * level + 0.5f);
+            memset(&row[3 * (size_t)x], gray, 3);
+        }
+        written = fwrite(row.data(), 1, row.size(), file) == row.size();
+    }
+    const bool closed = fclose(file) == 0;
+    if (!written || !closed)
+        fprintf(stderr, "Falha ao gravar %s\n", image_path.c_str());
+    return written && closed;
+}
+
 static __device__ int adjacent(int coord, int delta, int n)
 {
     const int next = coord + delta;
@@ -177,7 +232,8 @@ static bool simulate(float *host, float *current, float *next, int n, int steps,
     if (!CUDA_OK(cudaMemcpy(host, current, bytes, cudaMemcpyDeviceToHost)))
         return false;
     const double finish = wall_time();
-    if (!write_fields(path, host, host + count, count))
+    if (!write_fields(path, host, host + count, count) ||
+        !write_image(path, host + count, n))
         return false;
 
     printf("versao,N,passos,bloco,t_kernel,t_h2d,t_d2h,t_total,gpu\n");
