@@ -1,0 +1,13 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+JobID|State|ExitCode|Elapsed|AllocCPUS|NodeList
+2317334|COMPLETED|0:0|00:05:29|1|r1i1n15
+2317334.batch|COMPLETED|0:0|00:05:29|1|r1i1n15
+2317334.extern|COMPLETED|0:0|00:05:29|1|r1i1n15
+2317334.0|COMPLETED|0:0|00:05:28|1|r1i1n15
+OK forte2048 seq repetição 2/5
+OK forte2048 seq repetição 3/5
+OK forte2048 seq repetição 4/5
+OK forte2048 seq repetição 5/5
+2026-12-06T17:35:23-03:00
