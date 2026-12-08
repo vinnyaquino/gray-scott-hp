@@ -1,0 +1,2 @@
+versao,N,passos,teams,threads,t_kernel,t_h2d,t_d2h,t_total,device,gpu,no
+otimizada,1024,500,128,128,0.031763077,0.000495911,0.002634048,0.034893036,0,"NVIDIA A100-SXM4-80GB","gpunode2.npad.internal"
